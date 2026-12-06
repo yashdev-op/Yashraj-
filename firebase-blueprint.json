@@ -1,0 +1,247 @@
+{
+  "entities": {
+    "Celebration": {
+      "title": "Celebration",
+      "description": "Personalized 20th birthday digital card, countdown target, and hero configuration.",
+      "type": "object",
+      "properties": {
+        "brotherName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of the birthday celebrant."
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Name of the sibling or creator signing the digital card."
+        },
+        "turningAge": {
+          "type": "number",
+          "description": "Milestone age being celebrated (20)."
+        },
+        "birthdayIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+          "description": "Target birthday timestamp in YYYY-MM-DDTHH:mm:ss format."
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Short introductory dedication displayed in the hero section."
+        },
+        "cardHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Headline inside the interactive digital birthday card."
+        },
+        "cardMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Personal birthday letter displayed inside the opened card."
+        },
+        "cardPostscript": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional postscript note at the bottom of the digital card."
+        },
+        "coverPhotoUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(https://|/src/assets/images/|/assets/aistudio/).+$",
+          "description": "URL for the hero portrait photograph."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the celebration link is publicly viewable by friends."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the creator who owns this celebration page."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "brotherName",
+        "senderName",
+        "turningAge",
+        "birthdayIso",
+        "heroSubtitle",
+        "cardHeadline",
+        "cardMessage",
+        "cardPostscript",
+        "coverPhotoUrl",
+        "isPublished",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PhotoMemory": {
+      "title": "PhotoMemory",
+      "description": "Curated favorite photo entry in the birthday gallery.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Short title for the photo memory."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Story or memory behind the photograph."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "pattern": "^(https://|/src/assets/images/|/assets/aistudio/).+$",
+          "description": "Image URL (hosted HTTPS URL or local generated asset path)."
+        },
+        "year": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "description": "Year or date label for the photograph."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Place where the photo was taken."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Adventures", "Music & Nights", "Family", "Milestones"],
+          "description": "Gallery filter category."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the photo is visible on the shared birthday link."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the celebration owner who added the memory."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "caption",
+        "imageUrl",
+        "year",
+        "location",
+        "category",
+        "isPublic",
+        "ownerId",
+        "createdAt"
+      ]
+    },
+    "GuestbookEntry": {
+      "title": "GuestbookEntry",
+      "description": "Birthday wish signed by a friend or family member in the guestbook.",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated UID of the friend posting the wish."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of the friend."
+        },
+        "relationship": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "How the signer knows the birthday brother."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Birthday wish or toast for turning 20."
+        },
+        "favoriteMemory": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Optional short shared memory."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Whether the wish is visible in the public guestbook."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "relationship",
+        "message",
+        "favoriteMemory",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/celebrations/{celebrationId}": {
+      "schema": { "$ref": "#/entities/Celebration" },
+      "description": "Personalized 20th birthday celebration document."
+    },
+    "/celebrations/{celebrationId}/photos/{photoId}": {
+      "schema": { "$ref": "#/entities/PhotoMemory" },
+      "description": "Favorite photo memories belonging to a celebration."
+    },
+    "/celebrations/{celebrationId}/guestbook/{entryId}": {
+      "schema": { "$ref": "#/entities/GuestbookEntry" },
+      "description": "Friends' birthday wishes signed in the guestbook."
+    }
+  }
+}

@@ -1,0 +1,190 @@
+/**
+ * Adversarial payload validation reference suite for Firestore security rules.
+ * Mirrors the "Dirty Dozen" cases documented in security_spec.md.
+ */
+
+export interface AdversarialTestCase {
+  id: number;
+  name: string;
+  operation: 'create' | 'update' | 'delete' | 'list';
+  path: string;
+  auth: { uid: string; email: string; email_verified: boolean } | null;
+  payload?: Record<string, unknown>;
+  expected: 'PERMISSION_DENIED';
+}
+
+export const dirtyDozenPayloads: AdversarialTestCase[] = [
+  {
+    id: 1,
+    name: 'Unauthenticated Guestbook Create',
+    operation: 'create',
+    path: '/celebrations/twenty/guestbook/entry_1',
+    auth: null,
+    payload: {
+      authorId: 'anon',
+      authorName: 'Guest',
+      relationship: 'Friend',
+      message: 'Happy 20th!',
+      favoriteMemory: '',
+      isPublic: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Unverified Email Admin Spoof',
+    operation: 'update',
+    path: '/celebrations/twenty',
+    auth: { uid: 'spoof1', email: 'yashrajyadavkgp@gmail.com', email_verified: false },
+    payload: { brotherName: 'Hacked' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Guestbook Author Spoofing',
+    operation: 'create',
+    path: '/celebrations/twenty/guestbook/entry_2',
+    auth: { uid: 'user_a', email: 'a@example.com', email_verified: true },
+    payload: {
+      authorId: 'user_b',
+      authorName: 'Impersonator',
+      relationship: 'Friend',
+      message: 'Hello',
+      favoriteMemory: '',
+      isPublic: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Shadow Field Injection on Celebration',
+    operation: 'create',
+    path: '/celebrations/custom20',
+    auth: { uid: 'user_a', email: 'a@example.com', email_verified: true },
+    payload: {
+      brotherName: 'Aarav',
+      senderName: 'Yash',
+      turningAge: 20,
+      birthdayIso: '2026-12-07T00:00:00',
+      heroSubtitle: 'Happy 20th!',
+      cardHeadline: 'To 20 Years',
+      cardMessage: 'Best brother ever.',
+      cardPostscript: 'Save cake.',
+      coverPhotoUrl: 'https://example.com/photo.jpg',
+      isPublished: true,
+      ownerId: 'user_a',
+      isAdmin: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Shadow Field Injection on Guestbook',
+    operation: 'create',
+    path: '/celebrations/twenty/guestbook/entry_3',
+    auth: { uid: 'user_a', email: 'a@example.com', email_verified: true },
+    payload: {
+      authorId: 'user_a',
+      authorName: 'Sam',
+      relationship: 'Friend',
+      message: 'Happy birthday!',
+      favoriteMemory: '',
+      isPublic: true,
+      role: 'admin',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Path Variable ID Poisoning',
+    operation: 'create',
+    path: `/celebrations/twenty/guestbook/${'a'.repeat(150)}`,
+    auth: { uid: 'user_a', email: 'a@example.com', email_verified: true },
+    payload: {
+      authorId: 'user_a',
+      authorName: 'Sam',
+      relationship: 'Friend',
+      message: 'Happy birthday!',
+      favoriteMemory: '',
+      isPublic: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Oversized Message Denial of Wallet',
+    operation: 'create',
+    path: '/celebrations/twenty/guestbook/entry_4',
+    auth: { uid: 'user_a', email: 'a@example.com', email_verified: true },
+    payload: {
+      authorId: 'user_a',
+      authorName: 'Sam',
+      relationship: 'Friend',
+      message: 'x'.repeat(2500),
+      favoriteMemory: '',
+      isPublic: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Unsafe Photo URL Scheme',
+    operation: 'create',
+    path: '/celebrations/twenty/photos/photo_1',
+    auth: { uid: 'owner_1', email: 'yashrajyadavkgp@gmail.com', email_verified: true },
+    payload: {
+      title: 'Test',
+      caption: 'Test caption',
+      imageUrl: 'javascript:alert(1)',
+      year: '2025',
+      location: 'Home',
+      category: 'Family',
+      isPublic: true,
+      ownerId: 'owner_1',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Client-Forged Timestamp',
+    operation: 'create',
+    path: '/celebrations/twenty/guestbook/entry_5',
+    auth: { uid: 'user_a', email: 'a@example.com', email_verified: true },
+    payload: {
+      authorId: 'user_a',
+      authorName: 'Sam',
+      relationship: 'Friend',
+      message: 'Happy 20th!',
+      favoriteMemory: '',
+      isPublic: true,
+      createdAt: '2020-01-01T00:00:00Z',
+      updatedAt: '2020-01-01T00:00:00Z',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Immutable Owner Tampering',
+    operation: 'update',
+    path: '/celebrations/twenty',
+    auth: { uid: 'owner_1', email: 'yashrajyadavkgp@gmail.com', email_verified: true },
+    payload: { ownerId: 'someone_else' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Cross-User Guestbook Delete',
+    operation: 'delete',
+    path: '/celebrations/twenty/guestbook/entry_owned_by_a',
+    auth: { uid: 'user_b', email: 'b@example.com', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Blanket Celebrations List Scraping',
+    operation: 'list',
+    path: '/celebrations',
+    auth: null,
+    expected: 'PERMISSION_DENIED',
+  },
+];

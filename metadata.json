@@ -1,0 +1,6 @@
+{
+  "name": "Chapter Twenty — 20th Birthday Keepsake",
+  "description": "A personalized 20th birthday celebration link with a live countdown clock to December 7, 2026, interactive digital card, favorite photo gallery, and friends guestbook.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
